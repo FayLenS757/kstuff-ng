@@ -25,7 +25,7 @@
 
 **[kstuff-ng-p2k](https://github.com/Pharaoh2k/kstuff-ng-p2k)** is a fork of **[EchoStretch/kstuff-ng](https://github.com/EchoStretch/kstuff-ng)**, built on **[sleirsgoevy's original kstuff](https://github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb)** in the `bd-jb` branch of `ps4jb-payloads`.
 
-The core documentation below describes the shared upstream **v1.04** baseline. Fork builds have their own release tags and changes, documented in the [fork release notes](https://github.com/Pharaoh2k/kstuff-ng-p2k/releases).
+The core documentation below describes the shared upstream **v1.05** baseline. Fork builds have their own release tags and changes, documented in the [fork release notes](https://github.com/Pharaoh2k/kstuff-ng-p2k/releases).
 
 ## What it does
 
@@ -45,7 +45,7 @@ kstuff-ng provides kernel and shell patches for **fake packages (FPKGs)** and **
 ## Getting started
 
 1. **Check compatibility.** Confirm your console firmware and loader are suitable for the release you intend to use.
-2. **Download the payload.** Get the ELF attached to a [fork release](https://github.com/Pharaoh2k/kstuff-ng-p2k/releases/latest), for example **`kstuff-ng-p2k-1.04.4.elf`**. Its SHA-256 is published in the release notes. For the upstream build, use [EchoStretch's releases](https://github.com/EchoStretch/kstuff-ng/releases), which provide **`kstuff.elf`** and **`kstuff.elf.sha256`**.
+2. **Download the payload.** Get the ELF attached to a [fork release](https://github.com/Pharaoh2k/kstuff-ng-p2k/releases/latest), for example **`kstuff-ng-p2k-1.04.6.elf`**. Its SHA-256 is published in the release notes. For the upstream build, use [EchoStretch's releases](https://github.com/EchoStretch/kstuff-ng/releases), which provide **`kstuff.elf`** and **`kstuff.elf.sha256`**.
 3. **Load the payload.** Use your existing exploit's compatible ELF-loading workflow to launch the downloaded ELF.
 4. **Wait for FPKG readiness.** Allow patch installation to finish before launching an FPKG. The success notification begins with **`FPKG patch installed successfully`** and can include the successful attempt numbers.
 
@@ -53,7 +53,7 @@ The welcome notification appears earlier in initialization. For FPKG use, wait f
 
 ### Recommended payload order
 
-The [v1.04 release notes](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.04) recommend this order for loading speed when using these payloads:
+The [v1.05 release notes](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.05) recommend this order for loading speed when using these payloads:
 
 ```text
 kstuff-ng  ->  shadowmountplus  ->  nanodns  ->  ftpsrv
@@ -64,10 +64,10 @@ This is a startup-order recommendation for that combination, not a list of build
 <details>
 <summary><strong>Verify your download on Windows</strong></summary>
 
-Open PowerShell in the folder containing your download. For the v1.04-p2k.4 fork release:
+Open PowerShell in the folder containing your download. For the v1.04-p2k.6 fork release:
 
 ```powershell
-(Get-FileHash .\kstuff-ng-p2k-1.04.4.elf -Algorithm SHA256).Hash
+(Get-FileHash .\kstuff-ng-p2k-1.04.6.elf -Algorithm SHA256).Hash
 ```
 
 Compare the calculated hash with the SHA-256 in that release's notes. Use the actual filename if you downloaded another version. Letter case does not matter. For an upstream download, compare the hash of `kstuff.elf` with the first field in its accompanying `kstuff.elf.sha256` file.
@@ -76,7 +76,7 @@ Compare the calculated hash with the SHA-256 in that release's notes. Use the ac
 
 ## Compatibility
 
-The **upstream v1.04 Beta release declares firmware support from 1.00 to 13.60**. DevKit and TestKit support was added in upstream v1.02. Compatibility still depends on the exact firmware, console type, and available exploit/loader. Consult the selected fork release's notes for build-specific changes and reported testing.
+The **upstream v1.05 release declares firmware support from 1.00 to 13.60**. DevKit and TestKit support was added in upstream v1.02. Compatibility still depends on the exact firmware, console type, and available exploit/loader. Consult the selected fork release's notes for build-specific changes and reported testing.
 
 | Scope | Status |
 | :--- | :--- |
@@ -92,16 +92,16 @@ The Makefile exposes `FPKG_FW_14_PLUS=1`. This raises the FPKG policy ceiling to
 
 </details>
 
-## Upstream v1.04 highlights
+## Upstream v1.05 highlights
 
-The [release notes](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.04) report:
+The [release notes](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.05) report:
 
-- Faster startup and FPKG patch installation.
-- A fix for a kernel panic that could occur when launching kstuff.
-- Stability improvements for rest mode, game loading, and ShellUI patching.
-- Fixes for intermittent application database patch failures.
-- Additional bounds checks in SELF, RIF, and legacy EEKPFS handling.
-- Removal of unused debugger code, disabled pre-worker A53 reads, and improvements to build reliability and diagnostics.
+- Reduced background CPU overhead during normal system use and game launches through ShellCore NPDRM ioctl pre-filtering and per-CPU firmware profile caching (verified on FW 4.03 and 13.60).
+- A fix for a rare CPU hang that could occur when a thread entered UELF with a pending floating-point exception.
+- Rest-mode improvements for standby resume handling and rollback of suspend hooks if sleep preparation fails.
+- Hardening across PS5 FPKG patching, plaintext mounting, fake-key handling, and FSELF verification.
+- ShellUI hook safety fixes and reduced idle background polling when ShellUI is already patched.
+- Fixes for internal syscall lookup, debug-register cleanup, diagnostic snapshot bounds checks, and incremental build dependencies.
 
 See the [upstream release history](https://github.com/EchoStretch/kstuff-ng/releases) for earlier changes and the [fork releases](https://github.com/Pharaoh2k/kstuff-ng-p2k/releases) for p2k build changes and downloads.
 
@@ -131,7 +131,7 @@ cd kstuff-ng-p2k
 make -j"$(nproc)"
 ```
 
-The output is **`kstuff.elf`** in the repository root. To build a specific fork release, check out its tag, such as `v1.04-p2k.4`, and run `git submodule update --init --recursive` before `make`. The `v1.04` tag selects the upstream baseline. Select a release tag explicitly when reproducing a published fork build; the default branch can differ from that release.
+The output is **`kstuff.elf`** in the repository root. To build a specific fork release, check out its tag, such as `v1.04-p2k.6`, and run `git submodule update --init --recursive` before `make`. The `v1.05` tag selects the upstream baseline. Select a release tag explicitly when reproducing a published fork build; the default branch can differ from that release.
 
 <details>
 <summary><strong>Build options and maintenance</strong></summary>
